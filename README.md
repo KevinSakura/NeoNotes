@@ -8,7 +8,7 @@ NeoNote 是面向音乐创作新手的本地音乐工作台，提供 **创作／
 
 平台在本机运行，歌曲与练习记录保存在本地；AI 编曲通过联网调用 DeepSeek API 完成。
 
-[快速开始](#快速开始) · [练习模式](#练习模式) · [创作模式](#创作模式) · [项目结构](#项目结构) · [开发与检查](#开发与检查)
+[快速开始](#快速开始) · [练习模式](#练习模式) · [创作模式](#创作模式) · [项目结构](#技术与项目结构) · [开发与检查](#开发与检查)
 
 ## 功能概览
 
@@ -65,7 +65,7 @@ tools/
    └─ ffprobe.exe
 ```
 
-资源版本与说明见 [音色与音频渲染文档](docs/stage2.md)。路径由 [音频资源模块](backend/app/resources.py) 定义，更换目录后需同步该模块；修改 `.env` 中的音频路径预留项不会改变实际路径。
+路径由 [音频资源模块](backend/app/resources.py) 定义，更换目录后需同步该模块。修改 `.env` 中的音频路径预留项不会改变实际路径。
 
 检查资源：
 
@@ -81,7 +81,7 @@ conda run -n piano python scripts/check_audio.py
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup_transcription.ps1 -PrepareModels
 ```
 
-该脚本安装 PyTorch 2.8 CPU、Demucs 4.0.1 等可选依赖，下载固定 Transkun 2.0.1 源码／权重和官方六声部权重到 `tools/transcription/`。普通启动和页面访问不会下载。安装差异、许可、哈希与兼容条件见[扒谱交付文档](docs/transcription-delivery-20261028.md)。扒谱不需要 API 密钥；AI 编曲和中文演唱仍分别准备。
+该脚本安装 PyTorch 2.8 CPU、Demucs 4.0.1 等可选依赖，下载固定 Transkun 2.0.1 源码／权重和官方六声部权重到 `tools/transcription/`。[模型准备脚本](scripts/prepare_transcription.py)会把来源、许可和校验值记录到 `tools/transcription/manifest.json`。普通启动和页面访问不会下载。扒谱不需要 API 密钥。
 
 ### 3. 启动工作台
 
@@ -116,7 +116,7 @@ if (!(Test-Path -LiteralPath .env)) {
 | `MODEL_API_KEY` | 你的 API 密钥，仅保存在本地 `.env`。 |
 | `MODEL_MAX_TOKENS` | 无歌词短曲的输出上限；全文歌词及整曲流程使用各自固定上限。 |
 
-配置修改后重启后端。页面会在真实生成前提示发送的输入和额度消耗；启动应用本身不会触发付费请求。只有后端加载 `MODEL_*`，密钥不发送到前端。完整说明见 [模型接入文档](docs/model-integration.md)。
+配置修改后重启后端。页面会在真实生成前提示发送的输入和额度消耗。启动应用本身不会触发付费请求。只有后端加载 `MODEL_*`，密钥不发送到前端。
 
 ### 5. 准备中文演唱（可选）
 
@@ -128,7 +128,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build_vocal_worker.p
 conda run -n piano python scripts/check_vocal_resources.py
 ```
 
-当前组合为绮萱 Qixuan v2.7.0、PC-NSF-HiFiGAN 2025.02 与 OpenUtau 核心，按普通话独唱、非商业演示使用。资源、环境和各自许可见 [中文演唱说明](docs/vocal-delivery-20261010.md)。
+当前组合为绮萱 Qixuan v2.7.0、PC-NSF-HiFiGAN 2025.02 与 OpenUtau 核心，按普通话独唱、非商业演示使用。完整声库和附带条款保存在 `tools/vocals/`。
 
 ## 练习模式
 
@@ -152,7 +152,7 @@ conda run -n piano python scripts/check_vocal_resources.py
 | 简单旋律 | 上行下行、跳进、重复同音重新起音。 |
 | 和弦与延音 | 双音、三和弦、跨小节延音保持。 |
 
-单元可自由选择，显示认音完成、完整节奏轮已练及达到建议标准的记录；练过一轮不等于节奏达标。记录页显示单元与练习名称，旧谱版本及首次错误保留。教材定义随源码提供，使用过程不调用模型。详细使用、保存和练习提示见[本地基础单元说明](docs/practice-units-delivery-20261014.md)。
+单元可自由选择，显示认音完成、完整节奏轮已练及达到建议标准的记录；练过一轮不等于节奏达标。记录页显示单元与练习名称，旧谱版本及首次错误保留。教材定义随源码提供，使用过程不调用模型。
 
 ### 练习键位
 
@@ -219,7 +219,7 @@ MIDI 保存可编辑的音符和乐器信息，WAV/MP3 保存渲染后的声音�
 
 模型补帧产生的片段末尾持续音会在选段终点结束，完全位于选段外的音符不纳入片段；界面显示处理数量，原始转录 MIDI 完整保留，并提供保留片段内乐器／速度／控制信息的“选段 MIDI”。校对和试听使用片段内时间。异常损坏或明显超出模型补帧窗口的输出仍会拒绝。
 
-本地转录并不保证准确，错音、漏音、踏板及分离串音需要试听校对。当前支持恒速多声部整理，左右手各自独立编号，支持每手最多32个声部并显示实际数量；原来的每手2声部限制已解除。音高、起止时间、和弦及重复起音均保留，不自动恢复圆滑线、生成伴奏或整曲改编。“复制到练习／创作”保留扩展位置，尚未开放。使用方法、真实样例及人工检查见[扒谱交付文档](docs/transcription-delivery-20261028.md)，边界与复调修复见[修复说明](docs/transcription-fixes-20261028.md)。
+本地转录并不保证准确，错音、漏音、踏板及分离串音需要试听校对。当前支持恒速多声部整理，左右手各自独立编号，支持每手最多32个声部并显示实际数量；原来的每手2声部限制已解除。音高、起止时间、和弦及重复起音均保留，不自动恢复圆滑线、生成伴奏或整曲改编。“复制到练习／创作”保留扩展位置，尚未开放。
 
 ## 文件与数据
 
@@ -235,7 +235,7 @@ MIDI 保存可编辑的音符和乐器信息，WAV/MP3 保存渲染后的声音�
 
 歌曲显示名与目录 ID 分离，同名作品独立保存。创作采用显式手动保存；练习使用独立材料，不写回来源歌曲。建议定期备份完整 `data/`，同一目录使用一个后端进程。
 
-`.gitignore` 已排除歌曲、密钥、第三方资源、依赖和缓存。源码仓库保留配置模板、依赖清单及锁文件，方便在新机器准备环境。
+歌曲数据、真实配置、下载的第三方资源、依赖安装目录及缓存应保留在本机。源码仓库提供无密钥配置模板、依赖清单及锁文件，方便在新机器准备环境。
 
 ## 技术与项目结构
 
@@ -260,7 +260,6 @@ NeoNote/
 ├─ frontend/
 │  └─ app/                 # React 正式工作台
 ├─ scripts/                # 安装、启动、构建与检查脚本
-├─ docs/                   # 技术设计、使用细节与交付记录
 ├─ data/                   # 本地歌曲与练习记录（运行时生成）
 ├─ tools/                  # 本地第三方资源（另行准备）
 ├─ .env.example            # 无密钥配置模板
@@ -289,7 +288,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start_dev.ps1 -Servi
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev_check.ps1
 ```
 
-浏览器测试、资源相关检查与隔离验收方式见各模块文档。真实模型调用和歌声推理需单独准备对应资源及运行条件。
+浏览器测试设置见 [Playwright 配置](frontend/app/playwright.config.ts)。音频、扒谱及演唱的资源准备见上面的启动说明。
 
 ## 常见问题
 
@@ -303,20 +302,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev_check.ps1
 | 歌声生成不可用 | 检查本地歌手资源、全文歌词对应和普通话字词提示。 |
 | 保存出现版本冲突 | 保留当前草稿，重新加载最新版本后再处理，避免多页面互相覆盖。 |
 
-MIDI 支持 Type 0/1 的 PPQ 时间基准，单文件约 2 MiB、单曲最多 5000 音符 / 10 分钟。创作导入与练习整理采用不同规则；踏板、弯音等事件的具体处理见模块文档。
-
-## 更多文档
-
-- [项目介绍与面试准备：AI 编曲、扒谱流程及技术问答](docs/interview-preparation.md)
-- [乐曲键盘扒谱：设计与实现边界](docs/v3-keyboard-transcription-plan.md) · [准备、使用与验收](docs/transcription-delivery-20261028.md)
-- [整体功能设计](docs/project-plan.md)与[技术架构](docs/technical-stack.md)
-- [识谱练习：设计与判定规则](docs/practice-design-20261013.md) · [使用细节与支持范围](docs/practice-delivery-20261013.md)
-- [本地基础单元与练习谱](docs/practice-units-delivery-20261014.md)
-- [模型接入与配置](docs/model-integration.md) · [全文歌词谱曲](docs/lyrics-rewrite-20261006.md)
-- [乐句与转音试验功能](docs/lyric-phrases-delivery-20261012.md)
-- [音色与音频渲染](docs/stage2.md) · [中文演唱与资源准备](docs/vocal-delivery-20261010.md)
-- [歌曲回收站](docs/song-deletion-20261006.md)
+MIDI 支持 Type 0/1 的 PPQ 时间基准，单文件约 2 MiB、单曲最多 5000 音符 / 10 分钟。创作导入与练习整理采用不同规则。
 
 ## 第三方资源
 
-音色、声库、声码器和引擎分别遵循其许可证。中文演唱当前资源组合用于非商业演示，公开作品的署名要求见[演唱资源说明](docs/vocal-delivery-20261010.md)。OpenSheetMusicDisplay 的 [BSD-3-Clause 许可](docs/licenses/osmd-BSD-3-Clause.txt) 随源码保留。
+音色、声库、声码器和引擎分别遵循其附带条款。公开分享演唱结果时，请保留「AI 合成演唱：绮萱 / DiffSinger，社区声码器：OpenVPI」等署名。OpenSheetMusicDisplay 的 [BSD-3-Clause 许可](frontend/app/LICENSE-OSMD.txt)随源码保留。
