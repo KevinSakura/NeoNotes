@@ -8,7 +8,7 @@ NeoNote 是面向音乐创作新手的本地音乐工作台，提供 **创作／
 
 平台在本机运行，歌曲与练习记录保存在本地；AI 编曲通过联网调用 DeepSeek API 完成。
 
-[快速开始](#快速开始) · [练习模式](#练习模式) · [创作模式](#创作模式) · [项目结构](#技术与项目结构) · [开发与检查](#开发与检查)
+[快速开始](#快速开始) · [练习模式](#练习模式) · [创作模式](#创作模式) · [项目结构](#技术与项目结构)
 
 ## 功能概览
 
@@ -43,12 +43,12 @@ conda create -n piano python=3.12
 安装 Python 与前端依赖：
 
 ```powershell
-conda run -n piano python -m pip install -r requirements-dev.txt
+conda run -n piano python -m pip install -r requirements.txt
 conda run -n piano python -m pip check
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup_frontend.ps1
 ```
 
-Python 开发、运行和测试统一使用 `piano`。仅安装 Python 运行依赖时，可以将 `requirements-dev.txt` 替换为 `requirements.txt`。
+Python 后端使用 `piano` 环境。前端安装脚本按锁文件安装运行库和构建工具。
 
 ### 2. 准备本地音频资源
 
@@ -249,26 +249,25 @@ MIDI 保存可编辑的音符和乐器信息，WAV/MP3 保存渲染后的声音�
 | 器乐渲染 | FluidSynth、FFmpeg |
 | 中文演唱 | DiffSinger、OpenUtau Core、C# 无界面宿主 |
 | 钢琴扒谱（可选） | Transkun 2.0.1、Demucs 4.0.1、PyTorch CPU |
-| 检查 | pytest、Ruff、前端逻辑测试、Playwright |
 
 ```text
 NeoNote/
 ├─ backend/
 │  ├─ app/                 # 本地 API、歌曲、练习、AI 与音频处理
-│  ├─ tests/               # 后端测试
+│  ├─ resources/           # 内置识谱练习谱
 │  └─ vocal-worker/        # C# 演唱工具
 ├─ frontend/
 │  └─ app/                 # React 正式工作台
-├─ scripts/                # 安装、启动、构建与检查脚本
+├─ scripts/                # 安装、启动、构建与资源检查
 ├─ data/                   # 本地歌曲与练习记录（运行时生成）
 ├─ tools/                  # 本地第三方资源（另行准备）
 ├─ .env.example            # 无密钥配置模板
 ├─ requirements.txt        # Python 运行依赖
-├─ requirements-dev.txt    # Python 开发依赖
+├─ requirements-transcription.txt # 可选扒谱依赖
 └─ 启动工作台.cmd          # Windows 启动入口
 ```
 
-## 开发与检查
+## 分开启动前后端
 
 在两个终端分别启动后端和前端：
 
@@ -281,14 +280,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start_dev.ps1 -Servi
 ```
 
 开发页面为 `http://127.0.0.1:5173`，前端将 `/api` 代理到后端 8000 端口。
-
-运行后端检查、前端构建与逻辑测试：
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev_check.ps1
-```
-
-浏览器测试设置见 [Playwright 配置](frontend/app/playwright.config.ts)。音频、扒谱及演唱的资源准备见上面的启动说明。
 
 ## 常见问题
 
