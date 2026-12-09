@@ -258,10 +258,7 @@ NeoNote/
 │  ├─ tests/               # 后端测试
 │  └─ vocal-worker/        # C# 演唱工具
 ├─ frontend/
-│  ├─ app/                 # React 正式工作台
-│  ├─ prototype/           # 独立早期原型
-│  ├─ front_original/      # 视觉重设计静态原型（直接打开 index.html）
-│  └─ front_gemini/        # Gemini 暖调琴房与夜色录音棚双主题静态原型（直接打开 index.html）
+│  └─ app/                 # React 正式工作台
 ├─ scripts/                # 安装、启动、构建与检查脚本
 ├─ docs/                   # 技术设计、使用细节与交付记录
 ├─ data/                   # 本地歌曲与练习记录（运行时生成）
@@ -319,7 +316,6 @@ MIDI 支持 Type 0/1 的 PPQ 时间基准，单文件约 2 MiB、单曲最多 50
 - [乐句与转音试验功能](docs/lyric-phrases-delivery-20261012.md)
 - [音色与音频渲染](docs/stage2.md) · [中文演唱与资源准备](docs/vocal-delivery-20261010.md)
 - [歌曲回收站](docs/song-deletion-20261006.md)
-- [正式工作台的视觉参考](frontend/front_original/README.md) · [Gemini 视觉原型](frontend/front_gemini/README.md)
 
 ## 第三方资源
 
